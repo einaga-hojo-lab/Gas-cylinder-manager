@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { useLanguage } from "@/contexts/language-context"
 import { useAuth } from "@/lib/auth"
+import { ChevronUp, ChevronDown } from "lucide-react"
 
 interface MobilePressureInputProps {
   open: boolean
@@ -31,58 +32,38 @@ export function MobilePressureInput({
 }: MobilePressureInputProps) {
   const { t } = useLanguage()
   const { userInfo } = useAuth()
-  const [pressure, setPressure] = useState(currentPressure.toString())
+  const [pressure, setPressure] = useState(currentPressure)
   const [recordedBy, setRecordedBy] = useState("")
   const [showWarning, setShowWarning] = useState(false)
 
-  // Set default recorded by when component opens
   useEffect(() => {
-    if (open && userInfo?.displayName) {
-      setRecordedBy(userInfo.displayName)
+    if (open) {
+      setPressure(currentPressure)
+      if (userInfo?.displayName) {
+        setRecordedBy(userInfo.displayName)
+      }
     }
-  }, [open, userInfo])
+  }, [open, userInfo, currentPressure])
 
-  const handleNumberClick = (num: string) => {
-    if (num === "." && pressure.includes(".")) return
-    if (pressure === "0" && num !== ".") {
-      setPressure(num)
-    } else {
-      setPressure(pressure + num)
-    }
-  }
-
-  const handleBackspace = () => {
-    setPressure(pressure.slice(0, -1) || "0")
-  }
-
-  const handleClear = () => {
-    setPressure("0")
+  const adjustPressure = (delta: number) => {
+    const newPressure = Math.max(0, Math.round((pressure + delta) * 10) / 10)
+    setPressure(newPressure)
   }
 
   const handleSave = () => {
-    const pressureValue = Number.parseFloat(pressure)
-    if (pressureValue > initialPressure) {
+    if (pressure > initialPressure) {
       setShowWarning(true)
       return
     }
-    onSave(pressureValue, recordedBy)
-    setPressure("0")
+    onSave(pressure, recordedBy)
     onOpenChange(false)
   }
 
   const confirmSave = () => {
-    onSave(Number.parseFloat(pressure), recordedBy)
-    setPressure("0")
+    onSave(pressure, recordedBy)
     setShowWarning(false)
     onOpenChange(false)
   }
-
-  const numberButtons = [
-    ["1", "2", "3"],
-    ["4", "5", "6"],
-    ["7", "8", "9"],
-    [".", "0", "⌫"],
-  ]
 
   return (
     <>
@@ -95,42 +76,42 @@ export function MobilePressureInput({
 
           <div className="space-y-4">
             <div className="text-center">
-              <div className="text-3xl font-bold mb-2">{pressure} MPa</div>
-              <div className="text-sm text-gray-500">
+              <div className="text-sm text-gray-500 mb-2">
                 {t("initial_pressure")}: {initialPressure} MPa
+              </div>
+              <div className="text-3xl font-bold mb-4">{pressure} MPa</div>
+
+              <div className="flex items-center justify-center space-x-4">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => adjustPressure(-0.1)}
+                  className="h-16 w-16 rounded-full"
+                >
+                  <ChevronDown className="h-6 w-6" />
+                </Button>
+
+                <div className="text-center">
+                  <div className="text-sm text-gray-500">{t("adjust_by_point_one")}</div>
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => adjustPressure(0.1)}
+                  className="h-16 w-16 rounded-full"
+                >
+                  <ChevronUp className="h-6 w-6" />
+                </Button>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {numberButtons.map((row, rowIndex) =>
-                row.map((btn, colIndex) => (
-                  <Button
-                    key={`${rowIndex}-${colIndex}`}
-                    variant="outline"
-                    className="h-12 text-lg bg-transparent"
-                    onClick={() => {
-                      if (btn === "⌫") handleBackspace()
-                      else handleNumberClick(btn)
-                    }}
-                  >
-                    {btn}
-                  </Button>
-                )),
-              )}
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={handleClear} className="flex-1 bg-transparent">
-                {t("clear")}
-              </Button>
-              <Input
-                type="text"
-                placeholder={t("recorder_name")}
-                value={recordedBy}
-                onChange={(e) => setRecordedBy(e.target.value)}
-                className="flex-1"
-              />
-            </div>
+            <Input
+              type="text"
+              placeholder={t("recorder_name")}
+              value={recordedBy}
+              onChange={(e) => setRecordedBy(e.target.value)}
+            />
           </div>
 
           <DialogFooter>
@@ -146,7 +127,7 @@ export function MobilePressureInput({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>⚠️ {t("warning")}</DialogTitle>
-            <DialogDescription>{t("pressure_exceeds_initial", { pressure, initialPressure })}</DialogDescription>
+            <DialogDescription>{t("pressure_exceeds_initial", { pressure: pressure.toString(), initialPressure })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowWarning(false)}>

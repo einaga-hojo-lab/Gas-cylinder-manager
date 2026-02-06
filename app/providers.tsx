@@ -43,6 +43,7 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
     if (!isLoading) {
       if (!isAuthenticated) {
         console.log("Not authenticated, redirecting to login...")
+        localStorage.setItem("gas-cylinder-redirect", pathname)
         router.replace("/login")
       } else {
         setShouldRender(true)

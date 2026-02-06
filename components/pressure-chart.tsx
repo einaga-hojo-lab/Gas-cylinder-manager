@@ -128,10 +128,16 @@ export function PressureChart({ data, initialPressure }: PressureChartProps) {
       ctx.fillText(pressure.toFixed(1), padding - 5, y + 4)
     }
 
-    // X-axis date labels
+    // X-axis date labels - screen width responsive
     ctx.textAlign = "center"
     ctx.textBaseline = "top"
+    const labelWidth = 55
+    const availableWidth = width - 2 * padding
+    const maxLabels = Math.max(2, Math.floor(availableWidth / labelWidth))
+    const step = Math.max(1, Math.ceil(processedChartData.length / maxLabels))
+
     processedChartData.forEach((point, index) => {
+      if (index !== 0 && index !== processedChartData.length - 1 && index % step !== 0) return
       const x = padding + (width - 2 * padding) * (index / (processedChartData.length - 1))
       const label = formatDate(point.recorded_at)
       ctx.fillText(label, x, height - padding + 6)

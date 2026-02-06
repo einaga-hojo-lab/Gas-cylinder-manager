@@ -43,7 +43,9 @@ export default function LoginPage() {
 
         // localStorageへの書き込みが完了するのを待つ
         setTimeout(() => {
-          router.replace("/")
+          const redirect = localStorage.getItem("gas-cylinder-redirect")
+          localStorage.removeItem("gas-cylinder-redirect")
+          router.replace(redirect || "/")
         }, 50)
       } else {
         console.log("Login failed")
