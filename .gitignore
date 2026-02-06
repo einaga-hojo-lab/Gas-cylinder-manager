@@ -22,6 +22,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# claude code
+.claude/
+
+# pnpm (use npm only)
+pnpm-lock.yaml
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
